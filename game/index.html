@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAILWORD — the word chain that bites its own tail</title>
+<meta name="description" content="TAILWORD: a 60-second word chain where every word's tail is the next word's head. Chase the Golden Tail for double points.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body data-screen="howto">
+
+<!-- ============================== HOW TO PLAY ============================== -->
+<section class="screen howto-screen" id="screen-howto">
+  <div class="howto-sheet">
+    <header class="masthead">
+      <p class="kicker">A WORD CHAIN · SIXTY SECONDS · NO NETWORK</p>
+      <h1 class="wordmark">TAIL<span>WORD</span></h1>
+      <p class="tagline">Every word's tail becomes the next word's head. Keep the chain alive.</p>
+    </header>
+
+    <div class="howto-columns">
+      <article class="rule-card rule-main">
+        <h2><span class="num">1</span> THE RULE, IN ONE LINE</h2>
+        <p class="big-rule">Each word must <strong>start with the last letter</strong> of the word before it.</p>
+        <div class="demo-chain" aria-label="Example: GARDEN ends in N, so NIGHT starts with N, and NIGHT ends in T">
+          <div class="demo-link">
+            <span class="demo-word"><span>G</span><span>A</span><span>R</span><span>D</span><span>E</span><span class="tail">N</span></span>
+            <span class="demo-caption">ends in <b>N</b></span>
+          </div>
+          <span class="demo-arrow" aria-hidden="true">→</span>
+          <div class="demo-link">
+            <span class="demo-word"><span class="head">N</span><span>I</span><span>G</span><span>H</span><span class="tail">T</span></span>
+            <span class="demo-caption">starts with <b>N</b>, ends in <b>T</b></span>
+          </div>
+          <span class="demo-arrow" aria-hidden="true">→</span>
+          <div class="demo-link">
+            <span class="demo-word"><span class="head">T</span><span>I</span><span>D</span><span>E</span></span>
+            <span class="demo-caption">and on it goes</span>
+          </div>
+        </div>
+        <p class="aside">Three letters or more. Real words from the game's own list. No repeats inside a round.</p>
+      </article>
+
+      <article class="rule-card rule-golden">
+        <h2><span class="num">2</span> THE TWIST: GOLDEN TAIL</h2>
+        <div class="golden-demo">
+          <span class="golden-big">D</span>
+          <p>One letter is golden each round. <strong>End a word on it</strong> and that word pays <strong>double points</strong> and gives back <strong>+5 seconds</strong>.</p>
+        </div>
+        <p class="golden-example">GREEN ends in <b>N</b>: +50. <span>NOMA<em>D</em></span> starts with that N and ends in the golden <b>D</b>: +100 and +5s.</p>
+      </article>
+
+      <article class="rule-card rule-score">
+        <h2><span class="num">3</span> SCORE &amp; CLOCK</h2>
+        <ul class="score-list">
+          <li><span class="score-num">10</span><span>points per letter — long words pay more</span></li>
+          <li><span class="score-num">+2s</span><span>back on the clock for every word</span></li>
+          <li><span class="score-num">60s</span><span>start, and the clock never goes above that</span></li>
+        </ul>
+        <p class="aside">The live gamble: hunt a long word while the timer runs, or play a short safe one fast.</p>
+      </article>
+
+      <article class="rule-card rule-controls">
+        <h2><span class="num">4</span> CONTROLS</h2>
+        <ul class="control-list">
+          <li><kbd>type</kbd> a word in the box</li>
+          <li><kbd>ENTER</kbd> to play it</li>
+          <li><kbd>CLICK</kbd> the ADD button works too</li>
+          <li><kbd>M</kbd> inside the box is just a letter</li>
+        </ul>
+        <p class="aside">Wrong word? The input shakes and names the broken rule: wrong first letter, unknown word, repeat, or too short.</p>
+      </article>
+    </div>
+
+    <div class="start-row">
+      <button class="start-button" id="start-button" type="button">START A CHAIN</button>
+      <p class="start-hint">Press <kbd>ENTER</kbd> or click START. The first word is dealt for you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PLAY ============================== -->
+<section class="screen play-screen" id="screen-play" hidden>
+  <header class="play-top">
+    <div class="play-brand">
+      <span class="play-wordmark">TAIL<span>WORD</span></span>
+      <span class="play-motto">tail → head → tail</span>
+    </div>
+    <div class="hud-stats">
+      <div class="stat"><span class="stat-label">SCORE</span><span class="stat-value" id="score">0</span></div>
+      <div class="stat"><span class="stat-label">LINKS</span><span class="stat-value" id="links">0</span></div>
+      <div class="stat stat-wide"><span class="stat-label">BEST WORD</span><span class="stat-value" id="longest">—</span></div>
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">SOUND ON</button>
+    </div>
+  </header>
+
+  <div class="timer" id="timer-bar" role="progressbar" aria-label="seconds left" aria-valuemin="0" aria-valuemax="60" aria-valuenow="60">
+    <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+    <span class="timer-seconds" id="timer-seconds">60s</span>
+  </div>
+
+  <div class="board">
+    <div class="board-main">
+      <p class="eyebrow">CURRENT WORD · ITS TAIL IS LIT</p>
+      <div class="current-word" id="current-word"></div>
+      <div class="required">
+        <span class="required-letter" id="required-letter">N</span>
+        <span class="required-line" id="required-line">NEXT WORD STARTS WITH N</span>
+      </div>
+      <form class="word-form" id="word-form" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <label class="visually-hidden" for="word-input">Your next word</label>
+        <input class="word-input" id="word-input" name="word" type="text" maxlength="24" placeholder="N…" inputmode="text" enterkeyhint="done">
+        <button class="add-button" type="submit">ADD</button>
+      </form>
+      <p class="message-line" id="message-line" role="status" aria-live="polite"></p>
+    </div>
+
+    <aside class="golden-card" aria-label="Golden tail letter and its reward">
+      <p class="golden-kicker">GOLDEN TAIL</p>
+      <div class="golden-tile"><span id="golden-letter">D</span></div>
+      <p class="golden-copy">END YOUR WORD ON <b id="golden-word">D</b></p>
+      <p class="golden-reward">DOUBLE POINTS<br><span>+5 SECONDS</span></p>
+      <div class="golden-flourish" aria-hidden="true">✦</div>
+    </aside>
+
+    <div class="points-float" id="points-float" aria-hidden="true"></div>
+  </div>
+
+  <div class="ribbon-block">
+    <div class="ribbon-head">
+      <p class="ribbon-label">THE CHAIN</p>
+      <p class="ribbon-hint">first and last letters of every link are marked</p>
+    </div>
+    <div class="chain-ribbon" id="chain-ribbon" aria-label="the chain so far" aria-live="polite"></div>
+  </div>
+
+  <footer class="rule-strip">
+    <p><strong>RULE</strong> start with the lit letter</p>
+    <p><strong>GOLD</strong> end on the golden letter: ×2 and +5s</p>
+    <p><strong>KEYS</strong> type a word · <kbd>ENTER</kbd> to play</p>
+  </footer>
+</section>
+
+<!-- ============================== END ============================== -->
+<section class="screen end-screen" id="screen-end" hidden>
+  <div class="end-sheet">
+    <header class="end-head">
+      <p class="kicker">THE CLOCK RAN OUT · THE CHAIN STANDS</p>
+      <h2 class="end-title">CHAIN CLOSED</h2>
+    </header>
+
+    <div class="end-hero">
+      <div class="end-score-block">
+        <span class="end-label">FINAL SCORE</span>
+        <span class="end-score" id="end-score">0</span>
+      </div>
+      <div class="end-rank-block">
+        <span class="end-label">RANK</span>
+        <span class="end-rank" id="end-rank">Blank Page</span>
+        <span class="end-rank-next" id="end-rank-next">—</span>
+      </div>
+    </div>
+
+    <div class="end-stats">
+      <div><span class="end-label">LINKS</span><b id="end-links">0</b></div>
+      <div><span class="end-label">LONGEST WORD</span><b id="end-longest">—</b></div>
+    </div>
+
+    <div class="end-chain-wrap">
+      <p class="end-chain-label">EVERY LINK, IN ORDER</p>
+      <div id="end-chain"></div>
+    </div>
+
+    <div class="end-actions">
+      <button class="start-button" id="play-again" type="button">PLAY AGAIN</button>
+      <p class="start-hint">A new opening word and a new golden letter every round. Press <kbd>ENTER</kbd>.</p>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
